@@ -37,11 +37,16 @@
     <a href="https://script.google.com/a/macros/merkos302.com/s/AKfycbzzm_WDEDsbiLL7lZ9nv1JfSWPcrWoJMVHC7rq_knjvyxMN5uK6BJzLmlRbq1fA-TAL/exec">Open the board</a>
   </div>
   <script>
-    /* Opened from the home screen: go straight to the board.
-       Opened in Safari: stay here, so the page can be added to the home screen. */
-    var standalone = window.navigator.standalone === true ||
-                     (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
-    if (standalone) { window.location.href = document.querySelector("a").href; }
+    /* The page always goes straight to the board, except when opened with ?add.
+       With ?add it stays put so it can be added to the home screen, and the
+       address is tidied back to the plain one, so the saved tile opens the
+       plain address and therefore goes straight to the board. */
+    var board = document.querySelector("a").href;
+    if (/[?&#]add/.test(location.search + location.hash)) {
+      history.replaceState(null, "", location.pathname);
+    } else {
+      location.replace(board);
+    }
   </script>
 </body>
 </html>

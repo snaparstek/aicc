@@ -12,9 +12,10 @@ Published at <https://snaparstek.github.io/aicc/>.
 
 ## Notes
 
-- There is deliberately **no auto-redirect**. An instant redirect means Safari
-  has already left this page by the time you open Share, so you end up adding
-  Google's page instead of this one.
+- The page redirects straight to the board **unless** opened with `?add`. An
+  unconditional redirect means Safari has left the page before you can open
+  Share. With `?add` the page stays, and rewrites its address back to the plain
+  one, so the home-screen tile saves the plain address and opens the board directly.
 - `apple-mobile-web-app-capable` and a web manifest **are** set. A first version left
   them off to avoid the separate cookie storage iOS gives a home-screen app, but
   without them the iPhone would not pick up the icon. The board link therefore
@@ -27,4 +28,4 @@ Published at <https://snaparstek.github.io/aicc/>.
 
 ## Adding it to an iPhone
 
-In Safari: open the page, then Share > Add to Home Screen > Add.
+In Safari: open <https://snaparstek.github.io/aicc/?add>, then Share > Add to Home Screen > Add.
