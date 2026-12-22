@@ -34,7 +34,14 @@
   <div class="wrap">
     <img src="icon-180-v3.png" alt="">
     <h1>AI Command Center</h1>
-    <a target="_blank" rel="noopener" href="https://script.google.com/a/macros/merkos302.com/s/AKfycbzzm_WDEDsbiLL7lZ9nv1JfSWPcrWoJMVHC7rq_knjvyxMN5uK6BJzLmlRbq1fA-TAL/exec">Open the board</a>
+    <a href="https://script.google.com/a/macros/merkos302.com/s/AKfycbzzm_WDEDsbiLL7lZ9nv1JfSWPcrWoJMVHC7rq_knjvyxMN5uK6BJzLmlRbq1fA-TAL/exec">Open the board</a>
   </div>
+  <script>
+    /* Opened from the home screen: go straight to the board.
+       Opened in Safari: stay here, so the page can be added to the home screen. */
+    var standalone = window.navigator.standalone === true ||
+                     (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    if (standalone) { window.location.href = document.querySelector("a").href; }
+  </script>
 </body>
 </html>
