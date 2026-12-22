@@ -137,6 +137,14 @@ main{flex:1;min-width:0;padding:16px 20px 26px;overflow-y:auto}
 .mini-go.art{background:var(--panel);color:var(--ink);border:1px dashed var(--faint);font-weight:400;border-radius:3px}
 .mini-go.pending{background:var(--panel);color:var(--faint);border:1px dashed var(--line);font-weight:400;cursor:default}
 .mini-go.art:hover{border-color:var(--ink)}
+.lk{display:inline-flex;align-items:center;gap:4px;max-width:100%}
+.ltag{font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  padding:2px 6px;border-radius:4px;color:#fff;white-space:nowrap;flex:none}
+.ltag.needs{background:var(--stop)}
+.ltag.desk{background:#2f6f8f}
+.tagbtn{font:inherit;font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;cursor:pointer;
+  background:transparent;color:#2f6f8f;border:1px solid #2f6f8f}
+.tagbtn.on{background:#2f6f8f;color:#fff}
 .stale{font-family:var(--mono);font-size:9.5px;color:var(--faint);white-space:nowrap;flex:none}
 .stale.old{color:var(--warn)}
 
@@ -432,7 +440,7 @@ var STAGE_COLOR={"Idea":"#9aa1b1","Planning":"#60a5fa","Building":"#e0a52c","Rea
 var P=[],L=[],M=[],openId=null,editMode=false,saving=false,dragJustEnded=false,filter=null,scope=null;
 var HEAD={
   Projects:["id","name","lane","stage","health","holding","next","due","owner","color","order","notes","group"],
-  Links:["project_id","label","kind","url","about","status","status_at","parent_label","awaiting","headline"],
+  Links:["project_id","label","kind","url","about","status","status_at","parent_label","awaiting","headline","desktop"],
   Moves:["project_id","link_label","text","done","logged_at","done_at"]
 };
 
@@ -652,7 +660,6 @@ function cardFor(p){
   if(!isIdea){
     var chips=el("div",{class:"chips"},[
       el("span",{class:"chip",text:p.stage||"Idea"}),
-      wait.length?el("span",{class:"chip needs",text:"Needs approval"}):null,
       dd===null?null:el("span",{class:"chip due",text:dd<0?Math.abs(dd)+"d over":dd===0?"due today":dd+"d left"})
     ]);
     kids.push(chips);
@@ -685,8 +692,14 @@ function cardFor(p){
   var opens=el("div",{class:"opens"});
   allLinks(p.id).forEach(function(c){
     var u=String(c.url||"");
+    var grp=el("span",{class:"lk"});
+    function tags(){
+      if(isTrue(c.awaiting)) grp.appendChild(el("span",{class:"ltag needs",text:"Needs approval"}));
+      if(isTrue(c.desktop)) grp.appendChild(el("span",{class:"ltag desk",text:"Desktop"}));
+    }
     if(u.indexOf("https://")!==0){
-      opens.appendChild(el("span",{class:"mini-go pending",title:"No link yet",text:c.label}));
+      grp.appendChild(el("span",{class:"mini-go pending",title:"No link yet",text:c.label}));
+      tags(); opens.appendChild(grp);
       return;
     }
     var a=el("a",{class:"mini-go"+(c.kind==="artifact"?" art":""),href:u,target:"_blank",
@@ -694,7 +707,7 @@ function cardFor(p){
     if(c.kind==="artifact") a.appendChild(el("i",{class:"ic",text:"\u25a4"}));
     a.appendChild(el("span",{text:c.label}));
     if(c.kind!=="artifact") a.appendChild(el("i",{class:"ic out",text:"\u2197"}));
-    opens.appendChild(a);
+    grp.appendChild(a); tags(); opens.appendChild(grp);
   });
   if(allLinks(p.id).length||st[0])
     kids.push(el("div",{class:"cardfoot"},[opens, st[0]?el("span",{class:"stale"+(st[1]?" old":""),text:st[0]}):null]));
@@ -770,7 +783,6 @@ function paint(){
   h.appendChild(el("div",{class:"prow"},[
     el("span",{class:"chip"},[el("span",{class:"dot",style:"margin:0 5px 0 0;background:"+(STAGE_COLOR[p.stage]||"#9aa1b1")}),
       document.createTextNode(p.stage||"Idea")]),
-    wait.length?el("span",{class:"chip needs",text:"Needs approval"}):null,
     dd===null?null:el("span",{class:"chip due",text:dd<0?Math.abs(dd)+"d over":dd===0?"Due today":dd+"d left"}),
     st[0]?el("span",{class:"chip",text:st[0]}):null,
     el("span",{style:"margin-left:auto;display:flex;gap:6px"},[
@@ -823,7 +835,10 @@ function delBtn(p){
 function boxFor(p,c){
   var art=c.kind==="artifact";
   var box=el("div",{class:"box "+(art?"kart":"kchat")});
-  box.appendChild(el("div",{class:"kind",text:art?"Artifact":"Chat"}));
+  box.appendChild(el("div",{class:"kind",style:"display:flex;align-items:center;gap:6px"},[
+    el("span",{text:art?"Artifact":"Chat"}),
+    isTrue(c.awaiting)?el("span",{class:"ltag needs",text:"Needs approval"}):null,
+    isTrue(c.desktop)?el("span",{class:"ltag desk",text:"Desktop"}):null]));
   var lab=el("div",{class:"bl",text:c.label||"Untitled"});
   if(editMode) lab.addEventListener("click",function(){inlineEdit(c,"label",lab,"Links",false);});
   box.appendChild(lab);
@@ -860,6 +875,10 @@ function boxFor(p,c){
     if(String(a.url||"").indexOf("https://")!==0) return;
     row.appendChild(el("a",{class:"artbtn",href:a.url},[el("span",{text:"▤"}),el("span",{text:a.label})]));
   });
+  row.appendChild(el("button",{class:"tagbtn"+(isTrue(c.desktop)?" on":""),text:"Desktop",
+    title:"Mark this as something to do at a computer",onclick:function(){
+      c.desktop=isTrue(c.desktop)?"FALSE":"TRUE"; save("Links"); paint(); render();
+  }}));
   if(editMode) row.appendChild(el("button",{class:"btn danger",style:"font-size:11px;padding:3px 9px",text:"remove",onclick:function(){
     L=L.filter(function(x){return x!==c&&!(x.project_id===p.id&&x.parent_label===c.label);});
     save("Links");paint();render();
