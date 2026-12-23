@@ -284,6 +284,8 @@ ul.mv .mx:hover{color:#b4453a}
   .headline{font-size:14px}
   .mini-go{font-size:12.5px;padding:7px 12px;max-width:100%}
   .drop{grid-template-columns:minmax(0,1fr)}
+  html,body{max-width:100%;overflow-x:hidden}
+  .card{overflow-wrap:anywhere}
   .cardfoot{flex-wrap:wrap}
   .mini-go.art{padding:6px 11px}
 
@@ -374,6 +376,16 @@ ul.mv .mx:hover{color:#b4453a}
 <script>
 /* ---- standalone app plumbing: the page lives on GitHub Pages, the Sheet is reached
         through the Apps Script back end with a private key kept on this device ---- */
+var BUILD="2026-12-22.5";
+(function(){
+  try{
+    fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){
+      var v=j&&j.build; if(!v||v===BUILD) return;
+      if(location.search.indexOf("v="+v)>=0) return;   /* already tried this one: don't loop */
+      location.replace(location.pathname+"?v="+encodeURIComponent(v)+location.hash);
+    }).catch(function(){});
+  }catch(e){}
+})();
 var API="https://script.google.com/macros/s/AKfycbxVRh-L-ub9mK2vgprtx9O5BaZGBksMYxLcJP1In1aKEZe31BfKTW0CD92hIjOeiog/exec";
 var KEY=null;
 function keyFrom(text){ var m=/(?:key=)?([A-Za-z0-9]{32,})\s*$/.exec(String(text||"").trim()); return m?m[1]:""; }
