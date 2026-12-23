@@ -137,7 +137,9 @@ main{flex:1;min-width:0;padding:16px 20px 26px;overflow-y:auto}
 .mini-go.art{background:var(--panel);color:var(--ink);border:1px dashed var(--faint);font-weight:400;border-radius:3px}
 .mini-go.pending{background:var(--panel);color:var(--faint);border:1px dashed var(--line);font-weight:400;cursor:default}
 .mini-go.art:hover{border-color:var(--ink)}
-.lk{display:inline-flex;align-items:center;gap:4px;max-width:100%}
+.lk{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-width:0;flex-wrap:wrap}
+.lk .mini-go{min-width:0}
+.card,.cardfoot,.opens{min-width:0}
 .ltag{font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
   padding:2px 6px;border-radius:4px;color:#fff;white-space:nowrap;flex:none}
 .ltag.needs{background:var(--stop)}
@@ -280,7 +282,9 @@ ul.mv .mx:hover{color:#b4453a}
   .todo li{font-size:14px;gap:10px}
   .todo input[type=checkbox]{width:19px;height:19px;margin-top:1px}
   .headline{font-size:14px}
-  .mini-go{font-size:12.5px;padding:7px 12px;max-width:none}
+  .mini-go{font-size:12.5px;padding:7px 12px;max-width:100%}
+  .drop{grid-template-columns:minmax(0,1fr)}
+  .cardfoot{flex-wrap:wrap}
   .mini-go.art{padding:6px 11px}
 
   .panel{width:100%;border-left:none}
